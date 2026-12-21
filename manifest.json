@@ -1,0 +1,22 @@
+
+{
+  "name": "اجتماع شباب ثانوي",
+  "short_name": "اجتماع الشباب",
+  "description": "نظام إدارة الحضور والغياب",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f1f5f5",
+  "theme_color": "#064653",
+  "icons": [
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
