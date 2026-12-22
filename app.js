@@ -301,7 +301,37 @@ async function addStudent() {
 // تسجيل الحضور والغياب
 // ======================================
 
-async function toggleAttendance(studentId) {// حذف مخدوم
+ // تسجيل الحضور والغياب
+async function toggleAttendance(studentId, isPresent) {
+  const meeting = data.meetings.find(
+    m => m.id === data.currentMeetingId
+  );
+
+  if (!meeting) {
+    alert("اختار اجتماع الأول");
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("attendance")
+    .upsert(
+      {
+        student_id: studentId,
+        meeting_id: meeting.id,
+        is_present: isPresent
+      },
+      {
+        onConflict: "student_id,meeting_id"
+      }
+    );
+
+  if (error) {
+    alert("حصل خطأ: " + error.message);
+    return;
+  }
+
+  await loadData();
+}
 async function deleteStudent(studentId) {
   const student = data.students.find(
     s => s.id === studentId
@@ -474,16 +504,34 @@ function render() {
 
     button.onclick = () => toggleAttendance(student.id);
 
-    const deleteButton = document.createElement("button");
+    // زر الحضور
+const presentButton = document.createElement("button");
+presentButton.textContent = "حضور";
+presentButton.className = "present-button";
+
+presentButton.onclick = () =>
+  toggleAttendance(student.id, true);
+
+// زر الغياب
+const absentButton = document.createElement("button");
+absentButton.textContent = "غياب";
+absentButton.className = "absent-button";
+
+absentButton.onclick = () =>
+  toggleAttendance(student.id, false);
+
+// زر الحذف
+const deleteButton = document.createElement("button");
 deleteButton.textContent = "حذف";
 deleteButton.className = "delete-button";
 
 deleteButton.onclick = () => deleteStudent(student.id);
 
-actions.append(button, deleteButton);
-    item.append(info, actions);
-    list.appendChild(item);
-  });
+actions.append(presentButton, absentButton, deleteButton);
+
+item.append(info, actions);
+list.appendChild(item);
+});
 
   const meetingsList = document.getElementById("meetings");
   meetingsList.innerHTML = "";
