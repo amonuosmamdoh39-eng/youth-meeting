@@ -1,6 +1,7 @@
- 
+  
 // ======================================
 // اجتماع شباب ثانوي - Supabase
+// النسخة المصححة
 // ======================================
 
 const SUPABASE_URL = "https://mzxseuizayphhyzyluvq.supabase.co";
@@ -43,11 +44,16 @@ function showMessage(message) {
 }
 
 function showApp(isLoggedIn) {
-  document.getElementById("loginScreen").style.display =
-    isLoggedIn ? "none" : "flex";
+  const loginScreen = document.getElementById("loginScreen");
+  const appShell = document.getElementById("appShell");
 
-  document.getElementById("appShell").style.display =
-    isLoggedIn ? "" : "none";
+  if (loginScreen) {
+    loginScreen.style.display = isLoggedIn ? "none" : "flex";
+  }
+
+  if (appShell) {
+    appShell.style.display = isLoggedIn ? "" : "none";
+  }
 }
 
 // ======================================
@@ -68,21 +74,28 @@ async function login() {
   button.textContent = "جاري تسجيل الدخول...";
   showMessage("");
 
-  const { error } = await supabaseClient.auth.signInWithPassword({
-    email,
-    password
-  });
+  try {
+    const { error } = await supabaseClient.auth.signInWithPassword({
+      email,
+      password
+    });
 
-  button.disabled = false;
-  button.textContent = "تسجيل الدخول";
+    if (error) {
+      showMessage("تعذر تسجيل الدخول: " + error.message);
+      return;
+    }
 
-  if (error) {
-    showMessage("تعذر تسجيل الدخول: " + error.message);
-    return;
+    showApp(true);
+    await startApp();
+
+  } catch (error) {
+    console.error(error);
+    showMessage("حدث خطأ أثناء الاتصال. حاول مرة أخرى.");
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "تسجيل الدخول";
   }
-
-  showApp(true);
-  await startApp();
 }
 
 async function logout() {
@@ -100,19 +113,23 @@ async function logout() {
 }
 
 async function checkSession() {
-  const { data: sessionData, error } =
-    await supabaseClient.auth.getSession();
+  try {
+    const { data: sessionData, error } =
+      await supabaseClient.auth.getSession();
 
-  if (error) {
-    showMessage("تعذر التحقق من تسجيل الدخول.");
-    return;
-  }
+    if (error) throw error;
 
-  if (sessionData.session) {
-    showApp(true);
-    await startApp();
-  } else {
+    if (sessionData.session) {
+      showApp(true);
+      await startApp();
+    } else {
+      showApp(false);
+    }
+
+  } catch (error) {
+    console.error(error);
     showApp(false);
+    showMessage("تعذر الاتصال. حاول تحديث الصفحة.");
   }
 }
 
@@ -173,6 +190,7 @@ async function loadData() {
       }
     });
 
+    // إنشاء أول اجتماع إذا لم يوجد أي اجتماع
     if (data.meetings.length === 0) {
       const { error } = await supabaseClient
         .from("meetings")
@@ -193,12 +211,13 @@ async function loadData() {
   } catch (error) {
     console.error(error);
     alert("حدث خطأ أثناء تحميل البيانات: " + error.message);
+
   } finally {
     isRefreshing = false;
   }
 }
 
-// إعادة تحميل البيانات بعد إنشاء أول اجتماع
+// تحميل البيانات بعد إنشاء أول اجتماع
 async function loadDataWithoutCreating() {
   const { data: meetings, error } = await supabaseClient
     .from("meetings")
@@ -301,14 +320,11 @@ async function addStudent() {
 // تسجيل الحضور والغياب
 // ======================================
 
- // تسجيل الحضور والغياب
 async function toggleAttendance(studentId, isPresent) {
-  const meeting = data.meetings.find(
-    m => m.id === data.currentMeetingId
-  );
+  const meeting = currentMeeting();
 
   if (!meeting) {
-    alert("اختار اجتماع الأول");
+    alert("اختار اجتماع الأول.");
     return;
   }
 
@@ -326,12 +342,17 @@ async function toggleAttendance(studentId, isPresent) {
     );
 
   if (error) {
-    alert("حصل خطأ: " + error.message);
+    alert("تعذر تسجيل الحالة: " + error.message);
     return;
   }
 
   await loadData();
 }
+
+// ======================================
+// حذف مخدوم
+// ======================================
+
 async function deleteStudent(studentId) {
   const student = data.students.find(
     s => s.id === studentId
@@ -360,32 +381,6 @@ async function deleteStudent(studentId) {
   await loadData();
 
   alert("تم حذف المخدوم بنجاح.");
-}
-  const meeting = currentMeeting();
-  if (!meeting) return;
-
-  const current = meeting.attendance[studentId] || "absent";
-  const isPresent = current !== "present";
-
-  const { error } = await supabaseClient
-    .from("attendance")
-    .upsert(
-      {
-        student_id: studentId,
-        meeting_id: meeting.id,
-        is_present: isPresent
-      },
-      {
-        onConflict: "student_id,meeting_id"
-      }
-    );
-
-  if (error) {
-    alert("تعذر تسجيل الحضور: " + error.message);
-    return;
-  }
-
-  await loadData();
 }
 
 // ======================================
@@ -431,9 +426,10 @@ function render() {
   const meeting = currentMeeting();
   if (!meeting) return;
 
-  const search = document.getElementById("search").value
-    .trim()
-    .toLowerCase();
+  const searchElement = document.getElementById("search");
+  const search = searchElement
+    ? searchElement.value.trim().toLowerCase()
+    : "";
 
   const presentCount = data.students.filter(
     student => meeting.attendance[student.id] === "present"
@@ -497,42 +493,51 @@ function render() {
     const actions = document.createElement("div");
     actions.className = "student-actions";
 
-    const button = document.createElement("button");
-    button.className = status;
-    button.textContent =
-      status === "present" ? "حاضر ✓" : "غائب";
-
-    button.onclick = () => toggleAttendance(student.id);
-
     // زر الحضور
-const presentButton = document.createElement("button");
-presentButton.textContent = "حضور";
-presentButton.className = "present-button";
+    const presentButton = document.createElement("button");
+    presentButton.textContent =
+      status === "present" ? "حضور ✓" : "حضور";
+    presentButton.className = "present-button";
 
-presentButton.onclick = () =>
-  toggleAttendance(student.id, true);
+    if (status === "present") {
+      presentButton.classList.add("selected");
+    }
 
-// زر الغياب
-const absentButton = document.createElement("button");
-absentButton.textContent = "غياب";
-absentButton.className = "absent-button";
+    presentButton.onclick = () =>
+      toggleAttendance(student.id, true);
 
-absentButton.onclick = () =>
-  toggleAttendance(student.id, false);
+    // زر الغياب
+    const absentButton = document.createElement("button");
+    absentButton.textContent =
+      status === "absent" ? "غياب ✓" : "غياب";
+    absentButton.className = "absent-button";
 
-// زر الحذف
-const deleteButton = document.createElement("button");
-deleteButton.textContent = "حذف";
-deleteButton.className = "delete-button";
+    if (status === "absent") {
+      absentButton.classList.add("selected");
+    }
 
-deleteButton.onclick = () => deleteStudent(student.id);
+    absentButton.onclick = () =>
+      toggleAttendance(student.id, false);
 
-actions.append(presentButton, absentButton, deleteButton);
+    // زر الحذف
+    const deleteButton = document.createElement("button");
+    deleteButton.textContent = "حذف";
+    deleteButton.className = "delete-button";
 
-item.append(info, actions);
-list.appendChild(item);
-});
+    deleteButton.onclick = () =>
+      deleteStudent(student.id);
 
+    actions.append(
+      presentButton,
+      absentButton,
+      deleteButton
+    );
+
+    item.append(info, actions);
+    list.appendChild(item);
+  });
+
+  // عرض الاجتماعات
   const meetingsList = document.getElementById("meetings");
   meetingsList.innerHTML = "";
 
@@ -546,7 +551,8 @@ list.appendChild(item);
       value => value === "present"
     ).length;
 
-    label.textContent = m.date + " - الحضور: " + count;
+    label.textContent =
+      m.date + " - الحضور: " + count;
 
     const button = document.createElement("button");
     button.textContent =
@@ -607,12 +613,12 @@ function exportReport() {
 // ======================================
 
 window.login = login;
-window.deleteStudent = deleteStudent;
 window.logout = logout;
 window.addStudent = addStudent;
 window.newMeeting = newMeeting;
 window.openMeeting = openMeeting;
 window.toggleAttendance = toggleAttendance;
+window.deleteStudent = deleteStudent;
 window.render = render;
 window.exportReport = exportReport;
 
