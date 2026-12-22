@@ -301,7 +301,36 @@ async function addStudent() {
 // تسجيل الحضور والغياب
 // ======================================
 
-async function toggleAttendance(studentId) {
+async function toggleAttendance(studentId) {// حذف مخدوم
+async function deleteStudent(studentId) {
+  const student = data.students.find(
+    s => s.id === studentId
+  );
+
+  if (!student) return;
+
+  const confirmed = confirm(
+    "هل أنت متأكد من حذف المخدوم: " +
+    student.name +
+    "؟\nسيتم حذف سجلات حضوره وغيابه أيضًا."
+  );
+
+  if (!confirmed) return;
+
+  const { error } = await supabaseClient
+    .from("students")
+    .delete()
+    .eq("id", studentId);
+
+  if (error) {
+    alert("تعذر حذف المخدوم: " + error.message);
+    return;
+  }
+
+  await loadData();
+
+  alert("تم حذف المخدوم بنجاح.");
+}
   const meeting = currentMeeting();
   if (!meeting) return;
 
@@ -445,7 +474,13 @@ function render() {
 
     button.onclick = () => toggleAttendance(student.id);
 
-    actions.appendChild(button);
+    const deleteButton = document.createElement("button");
+deleteButton.textContent = "حذف";
+deleteButton.className = "delete-button";
+
+deleteButton.onclick = () => deleteStudent(student.id);
+
+actions.append(button, deleteButton);
     item.append(info, actions);
     list.appendChild(item);
   });
@@ -524,6 +559,7 @@ function exportReport() {
 // ======================================
 
 window.login = login;
+window.deleteStudent = deleteStudent;
 window.logout = logout;
 window.addStudent = addStudent;
 window.newMeeting = newMeeting;
