@@ -47,6 +47,13 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .panel-heading h2{font-size:21px;margin:4px 0;color:var(--gold-light)}
 .panel-heading p{font-size:12px;margin:0}
 .heading-icon{width:43px;height:43px;border-radius:12px;background:rgba(214,173,85,.13);color:var(--gold);display:grid;place-items:center;font-size:22px}
+.birthday-panel{border-color:rgba(214,173,85,.22);background:radial-gradient(circle at 95% 0,rgba(214,173,85,.09),transparent 38%),var(--surface)}
+.birthday-count{min-width:48px;height:48px;padding:0 12px;border-radius:14px;display:grid;place-items:center;background:rgba(214,173,85,.16);color:var(--gold-light);font-size:22px;font-weight:900}
+.birthdays-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.birthday-person{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 15px;border-radius:11px;background:var(--surface-light);border:1px solid rgba(214,173,85,.16)}
+.birthday-name{color:var(--gold-light);font-size:14px}
+.birthday-date{font-size:11px;color:#9bdcbd}
+.birthday-empty{margin:0;padding:14px;color:var(--muted);background:var(--surface-light);border-radius:10px;text-align:center;font-size:13px}
 .student-form{background:rgba(8,16,30,.28);padding:18px;border:1px solid rgba(255,255,255,.06);border-radius:12px}
 .student-form h3{color:var(--gold-light);margin:0 0 15px}
 .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -93,10 +100,11 @@ footer{display:grid;justify-items:center;gap:5px;padding:25px 10px;color:var(--m
   .container{padding:14px}.welcome-card{min-height:185px;padding:20px}.welcome-content h1{font-size:20px}.welcome-content p{font-size:12px;max-width:250px}.welcome-decoration{width:85px;height:100px}.gold-circle{width:65px;height:65px;font-size:18px}.decoration-ring{width:85px;height:85px}
   .stats{gap:9px}.stat{padding:12px}.stat strong{font-size:23px}
   .panel{padding:15px}.panel-heading h2{font-size:18px}.heading-icon{width:36px;height:36px}
+  .birthday-person{align-items:flex-start;flex-direction:column;gap:3px}
   .form-grid{grid-template-columns:1fr}.student{align-items:flex-start}.student-actions{width:100%}.student-actions button{flex:1}
   .report-action{align-items:flex-start;flex-direction:column}.report-action .primary-button{width:100%}
   .mobile-nav{display:flex;position:fixed;z-index:50;bottom:0;right:0;left:0;background:#101b2e;border-top:1px solid rgba(214,173,85,.2);justify-content:space-around;padding:7px 3px calc(7px + env(safe-area-inset-bottom))}
-  .mobile-nav-link{color:var(--muted);text-decoration:none;display:grid;justify-items:center;gap:1px;min-width:55px}
+  .mobile-nav-link{color:var(--muted);text-decoration:none;display:grid;justify-items:center;gap:1px;min-width:48px}
   .mobile-nav-link span{font-size:19px}.mobile-nav-link small{font-size:9px}
   .mobile-nav-link.active,.mobile-nav-link:hover{color:var(--gold-light)}
   .login-card{padding:25px 20px}

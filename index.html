@@ -35,6 +35,7 @@
     <div class="side-label">القائمة الرئيسية</div>
     <nav class="side-nav">
       <a href="#dashboard" class="nav-link active"><span>⌂</span> الرئيسية</a>
+      <a href="#birthdayPanel" class="nav-link"><span>🎂</span> أعياد الميلاد</a>
       <a href="#studentsPanel" class="nav-link"><span>♙</span> إدارة المخدومين</a>
       <a href="#attendancePanel" class="nav-link"><span>▣</span> كشف الحضور</a>
       <a href="#meetingsPanel" class="nav-link"><span>◷</span> الاجتماعات</a>
@@ -66,6 +67,16 @@
         <div class="stat stat-green"><div class="stat-icon">✓</div><span>الحضور</span><strong id="present">0</strong><small>حاضر في الاجتماع</small></div>
         <div class="stat stat-red"><div class="stat-icon">×</div><span>الغياب</span><strong id="absent">0</strong><small>غائب في الاجتماع</small></div>
         <div class="stat stat-blue"><div class="stat-icon">◉</div><span>نسبة الحضور</span><strong id="percentage">0%</strong><small>معدل الحضور الحالي</small></div>
+      </section>
+
+      <section id="birthdayPanel" class="panel birthday-panel">
+        <div class="panel-heading">
+          <div><span class="panel-kicker">TODAY'S BIRTHDAYS</span><h2>🎂 أعياد الميلاد اليوم</h2><p>كل سنة وكل مخدومين الاجتماع طيبين!</p></div>
+          <div class="birthday-count" id="birthdayCount">0</div>
+        </div>
+        <div id="birthdaysToday" class="birthdays-list">
+          <p class="birthday-empty">جاري تحميل أعياد الميلاد...</p>
+        </div>
       </section>
 
       <section id="studentsPanel" class="panel">
@@ -157,10 +168,10 @@
 
   <nav class="mobile-nav">
     <a href="#dashboard" class="mobile-nav-link active"><span>⌂</span><small>الرئيسية</small></a>
+    <a href="#birthdayPanel" class="mobile-nav-link"><span>🎂</span><small>الميلاد</small></a>
     <a href="#studentsPanel" class="mobile-nav-link"><span>♙</span><small>المخدومين</small></a>
     <a href="#attendancePanel" class="mobile-nav-link"><span>▣</span><small>الحضور</small></a>
     <a href="#meetingsPanel" class="mobile-nav-link"><span>◷</span><small>الاجتماعات</small></a>
-    <a href="#reportsPanel" class="mobile-nav-link"><span>▤</span><small>التقارير</small></a>
   </nav>
 </div>
 

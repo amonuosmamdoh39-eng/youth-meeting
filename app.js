@@ -1,6 +1,6 @@
 // ======================================
 // اجتماع شباب ثانوي - Supabase
-// إدارة المخدومين + الحضور + الاجتماعات
+// إدارة المخدومين + الحضور + الاجتماعات + أعياد الميلاد
 // ======================================
 
 const SUPABASE_URL = "https://mzxseuizayphhyzyluvq.supabase.co";
@@ -356,7 +356,39 @@ function makeText(tag, className, value) {
   return element;
 }
 
+// عرض أعياد الميلاد التي توافق تاريخ اليوم (الشهر واليوم فقط)
+function renderBirthdays() {
+  const list = document.getElementById("birthdaysToday");
+  const count = document.getElementById("birthdayCount");
+  if (!list || !count) return;
+
+  const todayMonthDay = todayISO().slice(5, 10);
+  const birthdays = data.students.filter(student =>
+    student.birth_date && String(student.birth_date).slice(5, 10) === todayMonthDay
+  );
+
+  count.textContent = birthdays.length;
+
+  if (birthdays.length === 0) {
+    list.innerHTML = "";
+    list.appendChild(makeText("p", "birthday-empty", "لا توجد أعياد ميلاد اليوم 🎈"));
+    return;
+  }
+
+  list.innerHTML = "";
+  birthdays.forEach(student => {
+    const card = document.createElement("div");
+    card.className = "birthday-person";
+    const name = makeText("strong", "birthday-name", "🎉 " + student.name);
+    const date = makeText("span", "birthday-date", "عيد ميلاده النهارده 🎂");
+    card.append(name, date);
+    list.appendChild(card);
+  });
+}
+
 function render() {
+  renderBirthdays();
+
   const meeting = currentMeeting();
   if (!meeting) return;
 
@@ -397,7 +429,8 @@ function render() {
       makeText("strong", "student-name", student.name),
       makeText("span", "student-code", "الكود: " + student.code),
       makeText("span", "student-meta", [
-        student.stage, student.grade, student.phone
+        student.stage, student.grade, student.phone,
+        student.birth_date ? "الميلاد: " + formatDate(student.birth_date) : ""
       ].filter(Boolean).join(" • ") || "لا توجد بيانات إضافية"),
       makeText("span", student.is_active ? "status-active" : "status-inactive",
         student.is_active ? "نشط" : "غير نشط")
